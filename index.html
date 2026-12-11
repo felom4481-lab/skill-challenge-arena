@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Challenge Arena</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0b0d12;
+            color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .arena-shell {
+            width: 100%;
+            max-width: 600px;
+            background: #131722;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+        }
+        .arena-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .arena-badge {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: #ffffff;
+            color: #0b0d12;
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+        .arena-meta {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+        h1, h2, h3 {
+            line-height: 1.25;
+            font-weight: 800;
+        }
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        h2 { font-size: 22px; margin-bottom: 8px; }
+        p.lead {
+            font-size: 14px;
+            color: #9ca3af;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .box {
+            background: #1b2030;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .btn-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+        }
+        button:hover:not(:disabled) { transform: translateY(-1px); }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-primary {
+            background: #ffffff;
+            color: #0b0d12;
+            padding: 13px 16px;
+            font-size: 14px;
+        }
+        .btn-secondary {
+            background: #252c40;
+            color: #f9fafb;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 13px 16px;
+            font-size: 14px;
+        }
+        .track-btn {
+            text-align: left;
+            background: #1b2030;
+            color: #f9fafb;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 15px 16px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .track-btn:hover { border-color: #ffffff; background: #22293d; }
+        .opt-btn {
+            text-align: left;
+            background: #1b2030;
+            color: #f9fafb;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 13px 15px;
+            font-size: 13px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .opt-btn:hover { border-color: #ffffff; background: #22293d; }
+        .reward-box {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .reward-row {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        code {
+            background: #0b0d12;
+            color: #6ee7b7;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            border: 1px solid rgba(110, 231, 183, 0.25);
+        }
+        .order-sim {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .btn-mini {
+            background: #1f2638;
+            color: #e5e7eb;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+        @media (max-width: 480px) {
+            .btn-grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="arena-shell">
+        <div class="arena-header">
+            <span class="arena-badge">SKILL CHALLENGE ARENA</span>
+            <span id="attemptsStatus" class="arena-meta">Plays left today: 2/2</span>
+        </div>
+        <div id="arenaBody"></div>
+        <div class="order-sim">
+            <span>Completed non-returned order unlocks +2 plays (max 2/day).</span>
+            <button type="button" class="btn-mini" onclick="unlockFromCompletedOrder()">Simulate Completed Order (+2)</button>
+        </div>
+    </main>
+
+    <script>
+        const TRACKS = {
+            autocad: {
+                title: "Engineering Drawing (AutoCAD)",
+                models: [
+                    {
+                        q: "Model 1 of 4: Which AutoCAD command trims line segments beyond an intersecting edge?",
+                        options: ["TRIM (TR)", "FILLET (F)", "OFFSET (O)", "MIRROR (MI)"],
+                        answer: 0
+                    },
+                    {
+                        q: "Model 2 of 4: Which function key toggles ORTHO mode for straight 90-degree movement?",
+                        options: ["F3", "F8", "F7", "F12"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 3 of 4: Which command creates parallel lines or concentric circles at a set distance?",
+                        options: ["ARRAY (AR)", "CHAMFER (CHA)", "OFFSET (O)", "STRETCH (S)"],
+                        answer: 2
+                    },
+                    {
+                        q: "Model 4 of 4: What does OSNAP (F3) allow you to snap to precisely while drafting?",
+                        options: ["Layer lineweights", "Endpoints, midpoints, and centers", "Plotter page setup", "View cube rotation"],
+                        answer: 1
+                    }
+                ]
+            },
+            mechanics: {
+                title: "Mechanics (Automotive)",
+                models: [
+                    {
+                        q: "Model 1 of 4: What is the primary role of the thermostat in an automotive cooling system?",
+                        options: ["Boost fuel rail pressure", "Regulate coolant flow to keep engine temperature optimal", "Recharge the 12V battery", "Spin the water pump"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 2 of 4: What is the correct 4-stroke engine cycle sequence?",
+                        options: ["Intake → Compression → Power → Exhaust", "Compression → Intake → Exhaust → Power", "Power → Intake → Compression → Exhaust", "Intake → Power → Compression → Exhaust"],
+                        answer: 0
+                    },
+                    {
+                        q: "Model 3 of 4: What does ABS (Anti-lock Braking System) help prevent under hard braking?",
+                        options: ["Coolant boiling", "Wheel lock-up and loss of steering traction", "Alternator overcharging", "Transmission slip"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 4 of 4: Which part converts reciprocating piston motion into rotational torque?",
+                        options: ["Camshaft", "Crankshaft", "Rocker arm", "Serpentine belt"],
+                        answer: 1
+                    }
+                ]
+            },
+            electrical: {
+                title: "Electrical (Electronic Circuits)",
+                models: [
+                    {
+                        q: "Model 1 of 4: By Ohm's Law, with V = 12V and R = 4Ω, what is the current (I)?",
+                        options: ["48 A", "3 A", "0.33 A", "8 A"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 2 of 4: Which component primarily conducts electric current in one direction?",
+                        options: ["Resistor", "Diode", "Capacitor", "Potentiometer"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 3 of 4: Why is a resistor placed in series with an LED in a DC circuit?",
+                        options: ["To invert voltage", "To limit current and protect the LED", "To convert DC to AC", "To store magnetic energy"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 4 of 4: Two 10Ω resistors connected in series give what total resistance?",
+                        options: ["5 Ω", "10 Ω", "20 Ω", "100 Ω"],
+                        answer: 2
+                    }
+                ]
+            },
+            programming: {
+                title: "Programming (Error-Free Code)",
+                models: [
+                    {
+                        q: "Model 1 of 4: Which JavaScript code executes with zero syntax or runtime errors?",
+                        options: [
+                            "const points = 50; console.log(points);",
+                            "const points = 50; points = 100;",
+                            "console.log(score); let score = 10;",
+                            "function run( { return true; }"
+                        ],
+                        answer: 0
+                    },
+                    {
+                        q: "Model 2 of 4: What does [5, 15, 25, 35].filter(x => x >= 20).length return?",
+                        options: ["1", "2", "3", "4"],
+                        answer: 1
+                    },
+                    {
+                        q: "Model 3 of 4: Which operator checks strict equality (both value and type)?",
+                        options: ["=", "==", "===", "!="],
+                        answer: 2
+                    },
+                    {
+                        q: "Model 4 of 4: Which method parses a valid JSON string into a JavaScript object?",
+                        options: ["JSON.parse(text)", "JSON.stringify(text)", "Object.parse(text)", "text.toObject()"],
+                        answer: 0
+                    }
+                ]
+            }
+        };
+
+        const STORAGE_KEY = "skill_arena_state_v1";
+
+        function todayStr() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function loadState() {
+            const fallback = {
+                credits: 2,
+                dailyDate: todayStr(),
+                playedToday: 0,
+                completedOrderCount: 0,
+                lastReward: null
+            };
+            const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || fallback;
+            if (st.dailyDate !== todayStr()) {
+                st.dailyDate = todayStr();
+                st.playedToday = 0;
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+            return st;
+        }
+
+        function saveState(st) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        }
+
+        function getPlayableCount(st) {
+            const leftToday = Math.max(0, 2 - st.playedToday);
+            return Math.min(st.credits, leftToday);
+        }
+
+        function syncHeader(st) {
+            const playable = getPlayableCount(st);
+            document.getElementById("attemptsStatus").textContent = `Plays left today: ${playable}/2`;
+        }
+
+        function unlockFromCompletedOrder() {
+            const st = loadState();
+            st.completedOrderCount += 1;
+            st.credits += 2;
+            saveState(st);
+            renderStart();
+        }
+
+        function renderStart() {
+            const st = loadState();
+            syncHeader(st);
+            const playable = getPlayableCount(st);
+            const body = document.getElementById("arenaBody");
+
+            if (playable <= 0) {
+                const msg = st.playedToday >= 2
+                    ? "You reached the daily limit of 2 plays today. Come back tomorrow!"
+                    : "You have no play credits left right now. Complete a paid, non-returned order to unlock 2 new plays.";
+                body.innerHTML = `
+                    <h2>No Plays Available</h2>
+                    <p class="lead">${msg}</p>
+                    ${st.lastReward ? renderRewardCard(st.lastReward) : ""}
+                    <button type="button" class="btn-primary" style="width:100%;" onclick="renderStart()">Refresh Status</button>
+                `;
+                return;
+            }
+
+            body.innerHTML = `
+                <h1>Play, Solve &amp; Unlock Rewards</h1>
+                <p class="lead">Win a reward code for yourself plus two gift codes for two friends.</p>
+                <div class="box">
+                    <div style="font-size:15px;font-weight:700;margin-bottom:14px;">
+                        Do you study or work in Electrical Engineering, Mechanical Engineering, or Programming?
+                    </div>
+                    <div class="btn-grid-2">
+                        <button type="button" class="btn-primary" onclick="renderTracks(true)">Yes</button>
+                        <button type="button" class="btn-secondary" onclick="renderTracks(false)">No</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTracks(isRelated) {
+            const st = loadState();
+            syncHeader(st);
+            const body = document.getElementById("arenaBody");
+
+            const title = isRelated
+                ? "Great! Choose your track:"
+                : "What would you love to learn or prefer to explore?";
+            const subtitle = isRelated
+                ? "Selecting a track picks 1 random model out of 4."
+                : "Pick a field you want to try and get 1 random model out of 4:";
+
+            body.innerHTML = `
+                <h2>${title}</h2>
+                <p class="lead">${subtitle}</p>
+                <div class="btn-stack">
+                    <button type="button" class="track-btn" onclick="launchRandomModel('autocad')">
+                        <span>1. Engineering Drawing (AutoCAD)</span>
+                        <span>4 Models →</span>
+                    </button>
+                    <button type="button" class="track-btn" onclick="launchRandomModel('mechanics')">
+                        <span>2. Mechanics (Automotive)</span>
+                        <span>4 Models →</span>
+                    </button>
+                    <button type="button" class="track-btn" onclick="launchRandomModel('electrical')">
+                        <span>3. Electrical (Electronic Circuits)</span>
+                        <span>4 Models →</span>
+                    </button>
+                    <button type="button" class="track-btn" onclick="launchRandomModel('programming')">
+                        <span>4. Programming (Error-Free Code)</span>
+                        <span>4 Models →</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function launchRandomModel(trackKey) {
+            const st = loadState();
+            if (getPlayableCount(st) <= 0) {
+                renderStart();
+                return;
+            }
+            const track = TRACKS[trackKey];
+            const modelIdx = Math.floor(Math.random() * track.models.length);
+            const model = track.models[modelIdx];
+            const body = document.getElementById("arenaBody");
+
+            const opts = model.options.map((opt, idx) => `
+                <button type="button" class="opt-btn" onclick="evaluateAnswer('${trackKey}', ${modelIdx}, ${idx})">
+                    ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
+                </button>
+            `).join("");
+
+            body.innerHTML = `
+                <div style="font-size:12px;font-weight:700;color:#93c5fd;text-transform:uppercase;margin-bottom:6px;">${escapeHtml(track.title)}</div>
+                <h2 style="font-size:18px;margin-bottom:16px;">${escapeHtml(model.q)}</h2>
+                <div class="btn-stack">${opts}</div>
+            `;
+        }
+
+        function makeCode(prefix) {
+            const token = Math.random().toString(36).substring(2, 7).toUpperCase();
+            return `${prefix}-${token}`;
+        }
+
+        function renderRewardCard(reward) {
+            return `
+                <div class="reward-box">
+                    <div style="font-weight:800;color:#6ee7b7;font-size:14px;">Reward Unlocked: ${escapeHtml(reward.perk)}</div>
+                    <div class="reward-row"><span>Your Code:</span><code>${escapeHtml(reward.yourCode)}</code></div>
+                    <div class="reward-row"><span>Friend 1 Gift Code:</span><code>${escapeHtml(reward.friend1Code)}</code></div>
+                    <div class="reward-row"><span>Friend 2 Gift Code:</span><code>${escapeHtml(reward.friend2Code)}</code></div>
+                </div>
+            `;
+        }
+
+        function copyRewardText(reward) {
+            const text = `Reward (${reward.perk}) | My Code: ${reward.yourCode} | Friend 1: ${reward.friend1Code} | Friend 2: ${reward.friend2Code}`;
+            navigator.clipboard?.writeText(text);
+        }
+
+        function evaluateAnswer(trackKey, modelIdx, chosenIdx) {
+            const st = loadState();
+            if (getPlayableCount(st) <= 0) {
+                renderStart();
+                return;
+            }
+
+            st.credits = Math.max(0, st.credits - 1);
+            st.playedToday += 1;
+
+            const model = TRACKS[trackKey].models[modelIdx];
+            const won = chosenIdx === model.answer;
+            const body = document.getElementById("arenaBody");
+
+            if (won) {
+                const reward = {
+                    perk: "15% OFF + Bonus Gift",
+                    yourCode: makeCode("WIN"),
+                    friend1Code: makeCode("FRD1"),
+                    friend2Code: makeCode("FRD2")
+                };
+                st.lastReward = reward;
+                saveState(st);
+                syncHeader(st);
+                const left = getPlayableCount(st);
+
+                body.innerHTML = `
+                    <h2 style="color:#6ee7b7;">Correct Answer!</h2>
+                    <p class="lead">Here is your reward code and two gift codes for two friends.</p>
+                    ${renderRewardCard(reward)}
+                    <div class="btn-grid-2">
+                        <button type="button" id="copyBtn" class="btn-primary" onclick="copyRewardText(loadState().lastReward);this.textContent='Copied!';">Copy All Codes</button>
+                        <button type="button" class="btn-secondary" ${left <= 0 ? "disabled" : ""} onclick="renderStart()">Play Again (${left} left)</button>
+                    </div>
+                `;
+            } else {
+                saveState(st);
+                syncHeader(st);
+                const left = getPlayableCount(st);
+
+                body.innerHTML = `
+                    <h2 style="color:#fca5a5;">Not Quite Right</h2>
+                    <p class="lead">Correct answer: <strong style="color:#f9fafb;">${escapeHtml(model.options[model.answer])}</strong></p>
+                    <button type="button" class="btn-primary" style="width:100%;" onclick="renderStart()">
+                        ${left > 0 ? `Try Another Track (${left} play left today)` : "View Status"}
+                    </button>
+                `;
+            }
+        }
+
+        renderStart();
+    </script>
+</body>
+</html>
